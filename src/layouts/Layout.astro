@@ -8,14 +8,18 @@ import '../styles/global.css';
 interface Props {
   title: string;
   description: string;
-  image?: string;
+  image?: string; // link-preview image; defaults to the name-and-photo card
+  imageAlt?: string;
   jsonLd?: Record<string, unknown>;
 }
 
-const { title, description, image, jsonLd } = Astro.props;
+const DEFAULT_IMAGE = '/images/og-nate-adams.jpg';
+const { title, description, image = DEFAULT_IMAGE, imageAlt, jsonLd } = Astro.props;
+const isDefaultImage = image === DEFAULT_IMAGE;
+const ogAlt = imageAlt ?? (isDefaultImage ? 'Nate Adams, choral contractor, composer, singer, and software engineer in New York City' : undefined);
 const path = Astro.url.pathname.endsWith('/') ? Astro.url.pathname : `${Astro.url.pathname}/`;
 const canonicalURL = new URL(path, Astro.site);
-const ogImageURL = image ? new URL(image, Astro.site).toString() : undefined;
+const ogImageURL = new URL(image, Astro.site).toString();
 ---
 <!doctype html>
 <html lang="en">
@@ -36,12 +40,17 @@ const ogImageURL = image ? new URL(image, Astro.site).toString() : undefined;
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalURL} />
-    {ogImageURL && <meta property="og:image" content={ogImageURL} />}
+    <meta property="og:site_name" content="Nate Adams" />
+    <meta property="og:image" content={ogImageURL} />
+    {isDefaultImage && <meta property="og:image:width" content="1200" />}
+    {isDefaultImage && <meta property="og:image:height" content="630" />}
+    {ogAlt && <meta property="og:image:alt" content={ogAlt} />}
 
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
-    {ogImageURL && <meta name="twitter:image" content={ogImageURL} />}
+    <meta name="twitter:image" content={ogImageURL} />
+    {ogAlt && <meta name="twitter:image:alt" content={ogAlt} />}
 
     {jsonLd && (
       <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} is:inline />
