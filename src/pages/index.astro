@@ -5,6 +5,7 @@ import Staff from '../components/Staff.astro';
 import Closing from '../components/Closing.astro';
 import Traced from '../components/Traced.astro';
 import bandOutline from '../data/outlines/choral-contracting-hero.json';
+import headshotOutline from '../data/outlines/headshot.json';
 
 const home = new URL('/', Astro.site).href;
 const jsonLd = {
@@ -56,6 +57,9 @@ const areas = [
       <p class="lede staffed rise rise-2" data-staff-quiet>
           <span class="nw"><a class="role" href="/choral-contracting/">Choral contractor</a>,</span> <span class="nw"><a class="role" href="/composition/">composer</a>,</span> <span class="nw"><a class="role" href="/performance/">singer</a>,</span> and <a class="role" href="/software/">software engineer</a> in New York City.
       </p>
+      <div class="portrait rise rise-2">
+        <Traced outline={headshotOutline} alt="Headshot of Nate Adams: dark curly hair, a slight smile, a dark collared shirt" label lazy={false} />
+      </div>
       <div class="grid below">
         <div class="rail venues rise rise-3">
           <p class="label">Selected venues</p>
@@ -122,6 +126,51 @@ const areas = [
   @media (min-width: 834px) {
     .venues {
       order: 0;
+    }
+  }
+
+  /* The headshot. Phones: in the flow, between the intro and the venues.
+     Wide screens: the right-hand columns beside the name, top-aligned with
+     it, and the venues move under the intro so they don't collide. */
+  .portrait {
+    max-width: 13rem;
+    margin-top: 2rem;
+  }
+
+  @media (min-width: 834px) {
+    .portrait {
+      --col: calc((min(100vw, var(--max)) - 2 * var(--pad) - 11 * var(--gut)) / 12);
+      position: absolute;
+      top: clamp(3.5rem, 9vw, 7rem);
+      right: var(--pad);
+      width: calc(3 * var(--col) + 2 * var(--gut));
+      max-width: none;
+      margin: 0;
+    }
+
+    .below .venues {
+      grid-column: 1 / span 8;
+    }
+  }
+
+  /* Between tablet and wide: keep the intro clear of the photo. */
+  @media (min-width: 834px) and (max-width: 1199px) {
+    .hero-inner > .lede {
+      max-width: calc(100% - 3 * (100% - 11 * var(--gut)) / 12 - 3 * var(--gut));
+    }
+  }
+
+  @media (min-width: 1200px) {
+
+    .below {
+      --col: calc((min(100vw, var(--max)) - 2 * var(--pad) - 11 * var(--gut)) / 12);
+      margin-left: calc(3 * (var(--col) + var(--gut)));
+      max-width: calc(5 * var(--col) + 4 * var(--gut));
+      grid-template-columns: 1fr;
+    }
+
+    .below .venues {
+      grid-column: 1;
     }
   }
 
